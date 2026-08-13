@@ -102,6 +102,16 @@ Every later stage exists because of something the previous stage found:
 
 OR_014 / Ball_007 confusion specifically (test set, OR_014 → Ball_007 error rate): CNN up to 25% → FFT+RF 13.0% → FFT+XGBoost 8.7% → **LSTM 4.3%**.
 
+## Dashboard
+
+`app.py` is a Streamlit app for live prediction — pick a sample from the test set (optionally filtered by true class) or upload a raw 1024-value/32×32 vibration window (`.npy`), and it runs the window through **all four saved models** (LSTM, CNN, Random Forest on FFT features, XGBoost on FFT features) side by side: predicted class + confidence per model, whether they agree, and a full per-class probability chart.
+
+It depends on every artifact stage 2-4 produce (`flat_feature_scaler.joblib`, `fft_feature_scaler.joblib`, `fft_feature_names.joblib`, and all four `best_model_*` files), so run the notebooks at least once before launching it:
+
+```bash
+streamlit run app.py
+```
+
 ## Repository layout
 
 ```
@@ -117,6 +127,9 @@ CWRU_48k_load_1_CNN_data.npz    Raw dataset (input to 01_EDA and 03_FFT_Features
 X_flat_{train,val,test}.npy     Scaled, flattened (1024,) features — split saved by 01_Preprocessing
 y_{train,val,test}.npy          Integer-encoded labels for the same split
 label_classes.npy               LabelEncoder class order (index -> class name)
+flat_feature_scaler.joblib      StandardScaler fit on flattened raw windows (needed for CNN/LSTM inference)
+
+app.py                          Streamlit live-prediction dashboard (all 4 models)
 
 best_model_cnn.keras            Best of {RF, XGBoost, CNN} from 02_Modeling.ipynb
 best_model_lstm.keras           LSTM from 04_LSTM.ipynb — the overall best model
